@@ -1,0 +1,3 @@
+# roteiros não vão para o site público
+*.pdf
+__pycache__/

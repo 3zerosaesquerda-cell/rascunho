@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuvest 2027</title>
+
+<!-- Fontes: KaTeX (fórmulas) e Computer Modern (texto, a fonte do LaTeX) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aaaakshat/cm-web-fonts@latest/font/Serif/cmun-serif.css">
+<link rel="stylesheet" href="estilo.css">
+
+<!-- Bibliotecas -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+  <!-- Tudo do vídeo acontece aqui dentro (1080 x 1920, vertical) -->
+  <div id="palco"></div>
+
+  <!-- Controles (ficam fora do palco; tecla H esconde) -->
+  <button class="nav" id="voltar"  title="Voltar (←)">‹</button>
+  <button class="nav" id="avancar" title="Avançar (Enter ou →)">›</button>
+  <div id="contador"></div>
+
+  <!-- Motor -->
+  <script src="js/ferramentas.js"></script>
+  <script src="js/plano.js"></script>
+  <script src="js/motor.js"></script>
+
+  <!-- Slides, NA ORDEM em que aparecem.
+       Para criar um slide: copie um arquivo da pasta slides/, mude o conteúdo
+       e adicione uma linha aqui. Para tirar um slide, apague a linha. -->
+  <script src="slides/01-capa.js"></script>
+  <script src="slides/02-enunciado.js"></script>
+  <script src="slides/03-plano.js"></script>
+  <script src="slides/04-radar.js"></script>
+  <script src="slides/05-letra-a.js"></script>
+  <script src="slides/06-equacao-da-reta.js"></script>
+  <script src="slides/07-qual-ferramenta.js"></script>
+  <script src="slides/08-ioio-mixoxo.js"></script>
+  <script src="slides/09-coef-angular.js"></script>
+  <script src="slides/10-substituindo.js"></script>
+  <script src="slides/11-contas.js"></script>
+  <script src="slides/12-decrescente.js"></script>
+  <script src="slides/13-coef-linear.js"></script>
+  <script src="slides/14-ponto-a.js"></script>
+  <script src="slides/15-trocando-m.js"></script>
+  <script src="slides/16-achando-n.js"></script>
+  <script src="slides/17-equacao-reta.js"></script>
+  <script src="slides/18-testando.js"></script>
+  <script src="slides/19-conclusao.js"></script>
+  <script src="slides/20-encerramento.js"></script>
+
+  <!-- Letra b -->
+  <script src="slides/21-b-pergunta.js"></script>
+  <script src="slides/22-b-eq-circunferencia.js"></script>
+  <script src="slides/23-b-centro-raio.js"></script>
+  <script src="slides/24-b-ideia.js"></script>
+  <script src="slides/25-b-substituindo.js"></script>
+  <script src="slides/26-b-desenvolvendo.js"></script>
+  <script src="slides/27-b-bhaskara.js"></script>
+  <script src="slides/28-b-achando-x.js"></script>
+  <script src="slides/29-b-resposta.js"></script>
+
+  <!-- Letra c -->
+  <script src="slides/30-c-pergunta.js"></script>
+  <script src="slides/31-c-triangulo.js"></script>
+  <script src="slides/32-c-angulo.js"></script>
+  <script src="slides/33-c-coeficientes.js"></script>
+  <script src="slides/34-c-ioio.js"></script>
+  <script src="slides/35-c-resposta.js"></script>
+  <script src="slides/36-c-prova-real.js"></script>
+</body>
+</html>
