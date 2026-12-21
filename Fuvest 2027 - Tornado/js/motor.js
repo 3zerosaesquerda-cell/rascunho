@@ -18,7 +18,7 @@ const cena = {};
 
 // Ajusta o palco (1080 x 1920) ao tamanho da janela
 function ajustarPalco() {
-  const z = Math.min(window.innerWidth / LARGURA, window.innerHeight / ALTURA);
+  const z = Math.min(document.documentElement.clientWidth / LARGURA, window.innerHeight / ALTURA);
   palco.style.transform = `translate(-50%, -50%) scale(${z})`;
 }
 window.addEventListener("resize", ajustarPalco);
@@ -41,7 +41,8 @@ let atual = 0;
 let animacao = null;
 
 async function iniciar() {
-  await carregarFontes();
+  // (se alguma fonte travar, começa mesmo assim depois de 6 s)
+  await Promise.race([carregarFontes(), new Promise((r) => setTimeout(r, 6000))]);
 
   tl = gsap.timeline({ paused: true });
   slides.forEach((s, i) => {

@@ -20,7 +20,7 @@ for pasta in raiz.iterdir():
 
 videos.sort(reverse=True)
 itens = "\n".join(
-    f'<a href="{quote(p)}/"><b>{html.escape(d or n)}</b>'
+    f'<a href="{quote(p)}/index.html"><b>{html.escape(d or n)}</b>'
     + (f"<span>{html.escape(n)}</span>" if d else "")
     + (f"<small>{html.escape(c)}</small>" if c else "") + "</a>"
     for _, p, n, d, c in videos)

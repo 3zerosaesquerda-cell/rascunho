@@ -81,8 +81,8 @@ function criarLista() {
 function estadoLinha(e, d) {
   if (d === 0) return { x: 0, y: 0, scale: 1, autoAlpha: 1, color: COR.texto };
   const n = -d - 1;   // 0 = última resolvida
-  const y = d > 0 ? LISTA.abaixo + (d - 1) * LISTA.passo : LISTA.acima[n] ?? 540;
-  const opacidade = d > 0 ? 0.45 : [0.5, 0.25][n] ?? 0;
+  const y = d > 0 ? LISTA.abaixo + (d - 1) * LISTA.passo : LISTA.acima[n] || 540;
+  const opacidade = d > 0 ? 0.45 : [0.5, 0.25][n] || 0;
   return { x: LISTA.igual - 540 - e._igual * e._escala, y: y - LISTA.destaque,
     scale: e._escala, autoAlpha: opacidade, color: COR.suave };
 }

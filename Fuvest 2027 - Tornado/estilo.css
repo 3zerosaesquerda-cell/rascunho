@@ -10,7 +10,7 @@ html, body {
 
 /* Tamanho fixo 1080 x 1920 (9:16). O motor.js aumenta/diminui para caber na janela. */
 #palco {
-  position: absolute;
+  position: fixed;   /* não aumenta a página no celular e no tablet */
   left: 50%;
   top: 50%;
   width: 1080px;
