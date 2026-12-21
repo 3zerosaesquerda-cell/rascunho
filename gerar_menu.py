@@ -1,4 +1,4 @@
-# Cria o index.html da pasta yt: a lista com todos os vídeos, do mais novo para o mais antigo.
+# Cria o index.html e o README.md da pasta yt: a lista com todos os vídeos, do mais novo para o mais antigo.
 # Cada pasta com um index.html dentro vira um item. Se o nome termina em dia-mês-ano, a data vai para a lista.
 import html, re
 from pathlib import Path
@@ -44,4 +44,11 @@ small{{display:block;margin-top:4px;color:#c9d4f0;font-size:16px}}
 {itens}
 </main></body></html>
 """, encoding="utf-8")
+# README.md: os links clicáveis na página do repositório no GitHub
+site = "https://3zerosaesquerda-cell.github.io/rascunho/"
+linhas = "\n".join(
+    f"- [{n}{' · ' + d if d else ''}]({site}{quote(p)}/index.html)" + (f": {c}" if c else "")
+    for _, p, n, d, c in videos)
+(raiz / "README.md").write_text(f"# Meus vídeos\n\n## [▶ Abrir o site]({site})\n\n{linhas}\n", encoding="utf-8")
+
 print(len(videos), "videos na lista")
