@@ -296,3 +296,5 @@ body.limpo .opcao    { cursor: pointer; }   /* no quiz o cursor continua aparece
 .relogio .ponteiro   { stroke: #fff; stroke-width: 12; stroke-linecap: round; }
 .relogio .eixo-rel   { fill: #fff; }
 .moldura.mestre      { box-shadow: 0 0 80px rgba(255, 210, 63, 0.7); }
+/* GIF da abertura: ocupa a tela toda (corta um pouco dos lados) */
+.gif-abertura img { display: block; width: 1080px; height: 1920px; object-fit: cover; }
