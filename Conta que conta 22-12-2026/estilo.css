@@ -1,0 +1,314 @@
+/* ============================================================
+   Palco
+   ============================================================ */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+/* Tamanho fixo 1080 x 1920 (9:16). O motor.js aumenta/diminui para caber na janela. */
+#palco {
+  position: fixed;   /* não aumenta a página no celular e no tablet */
+  left: 50%;
+  top: 50%;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #13224a 0%, #0b1630 60%);
+  color: #fff;
+  font-family: "Computer Modern Serif", "Latin Modern Roman", KaTeX_Main, serif;
+}
+
+/* Todo elemento criado pelos slides */
+.obj {
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* Cópias que "voam" de uma equação para outra */
+.clone {
+  left: 0;
+  top: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Pedaços marcados das fórmulas (\htmlClass{k-...}) precisam ser blocos
+   para poderem crescer, girar e ser medidos */
+.katex [class*="k-"] { display: inline-block; }
+
+/* ============================================================
+   Plano cartesiano (SVG)
+   ============================================================ */
+.plano {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.plano text        { font-family: "Computer Modern Serif", "Latin Modern Roman", KaTeX_Main, serif; }
+.plano .grade line { stroke: #fff; stroke-opacity: 0.16; stroke-width: 1.5; }
+.plano .eixo       { stroke: #c9d4f0; }
+.plano .seta       { fill: #c9d4f0; }
+.plano .marca      { fill: #9fb0d8; }
+.plano .nome-eixo  { fill: #c9d4f0; font-style: italic; }
+
+/* ============================================================
+   Estilos usados pelos slides
+   ============================================================ */
+.titulo  { font-weight: bold; letter-spacing: 4px; }
+.negrito { font-weight: bold; letter-spacing: 3px; }
+
+.enunciado    { line-height: 1.5; text-align: justify; }
+.enunciado h2 { font-size: 1.45em; margin: 0 0 0.9em; color: #ffc23a; text-align: center; }
+.enunciado p  { margin: 0 0 0.75em; }
+.enunciado b  { color: #ffc23a; }
+
+.postit {
+  font-weight: bold;
+  padding: 0.2em 0.6em;
+  border-radius: 8px;
+  background-color: rgba(255, 226, 89, 0);
+}
+
+/* post-it que já aparece pronto (letra c) */
+.postit-pronto {
+  background-color: #ffcf4d;
+  color: #2b2200;
+  box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* triângulo 5-12-13 e check da prova real */
+.tri svg polygon { fill: rgba(77, 163, 255, 0.15); stroke: #4da3ff; stroke-width: 4; stroke-linejoin: round; }
+.tri svg path    { fill: none; stroke: #c9d4f0; stroke-width: 3; }
+.tri svg text    { fill: #fff; font-family: "Computer Modern Serif", serif; font-size: 34px; }
+.check svg path  { fill: none; stroke: #3ddc84; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Quiz clicável */
+.quiz-texto { text-align: center; line-height: 1.4; }
+.opcao {
+  min-width: 520px;
+  text-align: center;
+  padding: 0.3em 1em;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.opcao:hover  { background: rgba(255, 255, 255, 0.15); }
+.opcao.errado { border-color: #ff4d5e; background: rgba(255, 77, 94, 0.22); color: #ff8a95; }
+.opcao.certo  { border-color: #3ddc84; background: rgba(61, 220, 132, 0.25); color: #3ddc84; }
+
+.selo {
+  color: #ffc23a;
+  border: 5px solid #ffc23a;
+  border-radius: 14px;
+  padding: 0.1em 0.5em;
+  font-weight: bold;
+}
+
+.tag-conta {            /* tag só de contorno (simplificações nas contas: ÷2, ÷10) */
+  color: #ffc23a;
+  border: 3px solid #ffc23a;
+  border-radius: 12px;
+  padding: 0.05em 0.4em;
+  font-weight: bold;
+}
+
+.carimbo {
+  color: #ff4d5e;
+  border: 9px solid #ff4d5e;
+  border-radius: 18px;
+  padding: 0 0.3em;
+  font-weight: bold;
+  letter-spacing: 8px;
+}
+
+.moldura {
+  border: 4px solid #ffc23a;
+  border-radius: 20px;
+  box-shadow: 0 0 34px rgba(255, 210, 63, 0.35);
+}
+
+.xis svg line {
+  stroke: #ff4d5e;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+
+.balao {
+  background: #fff;
+  color: #0b1630;
+  padding: 0.35em 0.9em;
+  border-radius: 34px;
+}
+.balao::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border-left: 24px solid transparent;
+  border-right: 24px solid transparent;
+  border-top: 30px solid #fff;
+}
+/* balão embaixo da figura: a ponta aponta para cima */
+.balao.cima::after {
+  top: auto;
+  bottom: 100%;
+  border-top: 0;
+  border-bottom: 30px solid #fff;
+}
+.balao b { color: #ff4d5e; }
+
+.cta {
+  background: #ff4d5e;
+  color: #fff;
+  padding: 0.45em 1em;
+  border-radius: 999px;
+  font-weight: bold;
+}
+
+/* ============================================================
+   Controles (fora do palco)
+   ============================================================ */
+.nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  font-size: 36px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity 0.2s, background 0.2s;
+}
+.nav:hover    { opacity: 1; background: rgba(255, 255, 255, 0.18); }
+.nav:disabled { opacity: 0; pointer-events: none; }
+.nav.travado  { opacity: 0.12; cursor: not-allowed; }   /* esperando o aluno responder */
+#voltar  { left: 24px; }
+#avancar { right: 24px; }
+
+#contador {
+  position: fixed;
+  left: 16px;
+  bottom: 12px;
+  z-index: 20;
+  color: rgba(255, 255, 255, 0.45);
+  font: 14px system-ui, sans-serif;
+}
+
+/* Tecla H: esconde os controles e o cursor (para gravar a tela) */
+body.limpo .nav,
+body.limpo #contador { display: none; }
+body.limpo           { cursor: none; }
+body.limpo .opcao    { cursor: pointer; }   /* no quiz o cursor continua aparecendo */
+
+/* Capa: identidade visual de Matemática */
+.fundo-capa    { pointer-events: none; }
+.simbolo-capa  { position: absolute; color: #c9d4f0; opacity: 0.11; white-space: nowrap; }
+.etiqueta-capa { letter-spacing: 5px; padding: 0.15em 0.7em; }
+.etiqueta-capa .icone-capa { font-size: 1.1em; margin-right: 0.15em; }
+.chip {
+  color: #c9d4f0;
+  border: 3px solid rgba(201, 212, 240, 0.55);
+  border-radius: 999px;
+  padding: 0.12em 0.9em;
+  letter-spacing: 2px;
+}
+
+/* ============================================================
+   Conta que conta
+   ============================================================ */
+.centro  { text-align: center; line-height: 1.05; }
+.letra   { color: #ff9f1c; font-weight: bold; margin-right: 0.25em; }
+.legenda { text-align: center; line-height: 1.45; }
+.selo.verde { color: #3ddc84; border-color: #3ddc84; }
+
+/* quadradinho e barra de dez */
+.quad {
+  border-radius: 12px;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18), inset 0 3px 0 rgba(255, 255, 255, 0.25);
+  outline: 4px solid rgba(255, 159, 28, 0);
+  outline-offset: 3px;
+}
+.barra {
+  box-sizing: border-box;
+  border: 3px solid rgba(232, 238, 255, 0.9);
+  border-radius: 10px;
+}
+.barrinha {
+  box-sizing: border-box;
+  border: 2px solid rgba(232, 238, 255, 0.85);
+  border-radius: 6px;
+}
+.contorno-barra {                 /* "vira uma barra": contorno em volta de uma coluna de 10 */
+  box-sizing: border-box;
+  border: 4px solid rgba(232, 238, 255, 0.9);
+  border-radius: 14px;
+}
+.tracejado {
+  box-sizing: border-box;
+  border: 4px dashed #c9d4f0;
+  border-radius: 14px;
+}
+.prato {
+  box-sizing: border-box;
+  border: 4px solid rgba(201, 212, 240, 0.6);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+}
+.divisor { background: #ffc23a; border-radius: 4px; box-shadow: 0 0 18px rgba(255, 194, 58, 0.6); }
+.ret-grade {
+  box-sizing: border-box;
+  border: 3px solid #c9d4f0;
+  background-color: rgba(91, 109, 150, 0.35);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.18) 2px, transparent 2px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 2px, transparent 2px);
+  background-size: 32px 32px;
+}
+.faixa  { box-sizing: border-box; }
+.linha-faixa { background: #fff; border-radius: 3px; }
+.rotulo-faixa { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }
+.chave path { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.confete { border-radius: 3px; }
+
+/* ============================================================
+   Relógio (a única coisa que se mexe neste vídeo)
+   ============================================================ */
+.relogio svg         { display: block; overflow: visible; }
+.relogio .caixa-rel  { fill: #101d40; stroke: #e8eeff; stroke-width: 16; }
+.relogio .botao-rel  { fill: #e8eeff; }
+.relogio .tempo-rel  { fill: none; stroke: #ffc23a; stroke-opacity: 0.6; }
+.relogio .marca-rel  { stroke: #c9d4f0; stroke-width: 8; stroke-linecap: round; }
+.relogio .ponteiro   { stroke: #fff; stroke-width: 12; stroke-linecap: round; }
+.relogio .eixo-rel   { fill: #fff; }
+.moldura.mestre      { box-shadow: 0 0 80px rgba(255, 210, 63, 0.7); }
+
+/* ============================================================
+   Blocos de base dez (cubinho, barra, placa)
+   ============================================================ */
+.peca { left: 0; top: 0; }
+.peca .cel {
+  position: absolute;
+  border-radius: 22%;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+.peca .contorno {                 /* a "casca" que aparece quando 10 viram 1 */
+  position: absolute;
+  inset: -4px;
+  border: 3px solid rgba(232, 238, 255, 0.9);
+  border-radius: 8px;
+}
