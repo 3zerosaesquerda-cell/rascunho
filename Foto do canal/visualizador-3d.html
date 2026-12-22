@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nó de trevo 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1630; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .barra {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    display: flex; gap: 8px; font: 15px Georgia, serif;
+  }
+  button {
+    font: inherit; color: #c9d4f0; background: rgba(255, 255, 255, 0.06);
+    border: 2px solid rgba(201, 212, 240, 0.4); border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  }
+  button.ativo { color: #2b2200; background: #ffc23a; border-color: #ffc23a; }
+  .dica { position: fixed; top: 14px; width: 100%; text-align: center; color: rgba(201, 212, 240, 0.6); font: 14px Georgia, serif; }
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div class="dica">arraste para girar · roda do mouse ou pinça para zoom</div>
+<div class="barra">
+  <button data-nu="150" data-nv="18" class="ativo">detalhado</button>
+  <button data-nu="84" data-nv="12">simples</button>
+  <button data-nu="54" data-nv="8">low poly</button>
+  <button id="girar" class="ativo">girando</button>
+</div>
+<script>
+// Nó de trevo: o mesmo tubo da foto do canal, desenhado como malha amarela.
+// Os quadradinhos são pintados de trás para a frente, então os da frente escondem os de trás.
+const RAIO = 0.62, AMARELO = [255, 194, 58];
+const tela = document.getElementById("tela"), ctx = tela.getContext("2d");
+let malha, rotX = -0.3, rotY = 0, zoom = 1, girando = true;
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a) => { const l = Math.hypot(...a); return [a[0] / l, a[1] / l, a[2] / l]; };
+
+function criarMalha(NU, NV) {
+  const C = [], T = [], N = [];
+  for (let i = 0; i < NU; i++) {
+    const t = (2 * Math.PI * i) / NU;
+    C.push([Math.sin(t) + 2 * Math.sin(2 * t), Math.cos(t) - 2 * Math.cos(2 * t), -Math.sin(3 * t)]);
+  }
+  for (let i = 0; i < NU; i++) T.push(norm(sub(C[(i + 1) % NU], C[(i - 1 + NU) % NU])));
+  // referencial que não torce (transporte paralelo), com a sobra de torção espalhada
+  N.push(norm(cross(T[0], [0, 0, 1])));
+  for (let i = 1; i < NU; i++) {
+    const p = N[i - 1], d = dot(p, T[i]);
+    N.push(norm([p[0] - d * T[i][0], p[1] - d * T[i][1], p[2] - d * T[i][2]]));
+  }
+  const last = N[NU - 1], d0 = dot(last, T[0]);
+  const nf = norm([last[0] - d0 * T[0][0], last[1] - d0 * T[0][1], last[2] - d0 * T[0][2]]);
+  const ang = Math.atan2(dot(cross(nf, N[0]), T[0]), dot(nf, N[0]));
+  const P = [];
+  for (let i = 0; i < NU; i++) {
+    const r = (ang * i) / NU, b = cross(T[i], N[i]);
+    const n2 = N[i].map((x, k) => x * Math.cos(r) + b[k] * Math.sin(r));
+    const b2 = N[i].map((x, k) => -x * Math.sin(r) + b[k] * Math.cos(r));
+    const anel = [];
+    for (let j = 0; j < NV; j++) {
+      const v = (2 * Math.PI * j) / NV;
+      anel.push(C[i].map((x, k) => x + RAIO * (Math.cos(v) * n2[k] + Math.sin(v) * b2[k])));
+    }
+    P.push(anel);
+  }
+  return { P, NU, NV };
+}
+
+function desenhar() {
+  const dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  if (tela.width !== W * dpr) { tela.width = W * dpr; tela.height = H * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = ctx.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, Math.max(W, H) * 0.7);
+  g.addColorStop(0, "#1a2d5e"); g.addColorStop(1, "#0b1630");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  const { P, NU, NV } = malha;
+  const cx = Math.cos(rotX), sx = Math.sin(rotX), cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const k = (Math.min(W, H) / 9.6) * zoom, dist = 14;
+  // gira e projeta todos os pontos
+  const Q = P.map((anel) => anel.map(([x, y, z]) => {
+    const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+    const e = dist / (dist - z2);
+    return [W / 2 + x1 * e * k, H / 2 - y2 * e * k, z2, x1, y2];
+  }));
+  const quads = [];
+  for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+    const a = Q[i][j], b = Q[(i + 1) % NU][j], c = Q[(i + 1) % NU][(j + 1) % NV], d = Q[i][(j + 1) % NV];
+    const n = norm(cross([b[3] - a[3], b[4] - a[4], b[2] - a[2]], [d[3] - a[3], d[4] - a[4], d[2] - a[2]]));
+    quads.push({ z: (a[2] + b[2] + c[2] + d[2]) / 4, pts: [a, b, c, d], luz: Math.abs(n[2]) });
+  }
+  quads.sort((p, q) => p.z - q.z);
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(1.2, k * 0.012 * (NV <= 8 ? 1.5 : NV <= 12 ? 1.25 : 1));
+  for (const { pts, luz } of quads) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let m = 1; m < 4; m++) ctx.lineTo(pts[m][0], pts[m][1]);
+    ctx.closePath();
+    ctx.fillStyle = `rgb(${12 + 14 * luz},${24 + 18 * luz},${56 + 26 * luz})`;
+    ctx.fill();
+    const f = 0.45 + 0.55 * luz;
+    ctx.strokeStyle = `rgb(${AMARELO[0] * f},${AMARELO[1] * f},${AMARELO[2] * f})`;
+    ctx.stroke();
+  }
+}
+
+// ---- interação ----
+let arrasto = null, pinca = null;
+tela.addEventListener("pointerdown", (e) => { arrasto = { x: e.clientX, y: e.clientY }; tela.setPointerCapture(e.pointerId); });
+tela.addEventListener("pointermove", (e) => {
+  if (!arrasto || pinca) return;
+  rotY += (e.clientX - arrasto.x) * 0.008;
+  rotX += (e.clientY - arrasto.y) * 0.008;
+  arrasto = { x: e.clientX, y: e.clientY };
+});
+tela.addEventListener("pointerup", () => { arrasto = null; });
+tela.addEventListener("wheel", (e) => { e.preventDefault(); zoom = Math.min(3, Math.max(0.4, zoom * Math.exp(-e.deltaY * 0.001))); }, { passive: false });
+tela.addEventListener("touchmove", (e) => {
+  if (e.touches.length !== 2) { pinca = null; return; }
+  const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  if (pinca) zoom = Math.min(3, Math.max(0.4, zoom * d / pinca));
+  pinca = d;
+});
+tela.addEventListener("touchend", () => { pinca = null; });
+
+document.querySelectorAll("button[data-nu]").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("button[data-nu]").forEach((x) => x.classList.toggle("ativo", x === b));
+  malha = criarMalha(+b.dataset.nu, +b.dataset.nv);
+}));
+const btGirar = document.getElementById("girar");
+btGirar.addEventListener("click", () => { girando = !girando; btGirar.classList.toggle("ativo", girando); btGirar.textContent = girando ? "girando" : "parado"; });
+
+malha = criarMalha(150, 18);
+let antes = performance.now();
+(function quadro(agora) {
+  const dt = (agora - antes) / 1000; antes = agora;
+  if (girando && !arrasto) rotY += dt * 0.35;
+  desenhar();
+  requestAnimationFrame(quadro);
+})(antes);
+</script>
+</body>
+</html>
